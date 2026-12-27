@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { signal } from '@angular/core';
 import { AuthStore } from '../../core/auth/auth.store';
 import { LoginPage } from './login-page';
@@ -12,7 +12,7 @@ describe('LoginPage', () => {
     error: signal<string | null>(null),
     login: vi.fn(async () => true),
   };
-  const router = { navigateByUrl: vi.fn() };
+  const navigateByUrl = vi.fn();
   const language = {
     loading: signal(false),
     current: signal('en'),
@@ -27,39 +27,46 @@ describe('LoginPage', () => {
         isDefault: true,
       },
       {
-        id: 'pt-br',
-        code: 'pt-BR',
-        name: 'Portuguese (Brazil)',
-        nativeName: 'Português',
+        id: 'ar',
+        code: 'ar',
+        name: 'Arabic',
+        nativeName: 'العربية',
         enabled: true,
         translationCoverage: 100,
         isDefault: false,
       },
       {
-        id: 'zh-hans',
-        code: 'zh-Hans',
-        name: 'Chinese (Simplified)',
-        nativeName: '简体中文',
+        id: 'hi',
+        code: 'hi',
+        name: 'Hindi',
+        nativeName: 'हिन्दी',
         enabled: true,
-        translationCoverage: 100,
+        translationCoverage: 0,
         isDefault: false,
       },
     ]),
-    selectPublic: vi.fn(),
+    selectPublic: vi.fn((code: string) => language.current.set(code)),
   };
 
   beforeEach(async () => {
     auth.login.mockClear();
-    router.navigateByUrl.mockClear();
+    navigateByUrl.mockClear();
+    language.current.set('en');
+    language.selectPublic.mockClear();
     await TestBed.configureTestingModule({
       imports: [LoginPage],
       providers: [
         { provide: AuthStore, useValue: auth },
         { provide: LanguageService, useValue: language },
-        { provide: Router, useValue: router },
-        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => null } } } },
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { data: {}, queryParamMap: { get: () => null } } },
+        },
       ],
     }).compileComponents();
+    const router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigateByUrl').mockImplementation(navigateByUrl);
     fixture = TestBed.createComponent(LoginPage);
     fixture.detectChanges();
   });
@@ -97,24 +104,56 @@ describe('LoginPage', () => {
 
     expect(link.textContent?.replace(/\s+/g, ' ').trim()).toContain('Sign In as Guest');
     expect(link.getAttribute('href')).toBe('/auth/guest/login');
-    expect(router.navigateByUrl).not.toHaveBeenCalled();
+    expect(navigateByUrl).not.toHaveBeenCalled();
   });
 
-  it('shows enabled language names with canonical display codes and no visible label', () => {
+  it('shows a single letter when closed and full enabled languages when open', () => {
     const element = fixture.nativeElement as HTMLElement;
     const selector = element.querySelector('.auth-language')!;
     const trigger = selector.querySelector('.auth-language__trigger') as HTMLButtonElement;
-    expect(trigger.textContent?.replace(/\s+/g, ' ').trim()).toBe('English (EN)');
+    expect(trigger.textContent?.trim()).toBe('E');
+    expect(trigger.getAttribute('aria-label')).toBe('Select language: English');
+    expect(selector.closest('.login-card__title-row')?.querySelector('h2')?.textContent).toBe(
+      'Welcome Back',
+    );
     trigger.click();
     fixture.detectChanges();
     const options = [...selector.querySelectorAll('[role="option"]')].map((option) =>
       option.textContent?.replace(/\s+/g, ' ').trim(),
     );
 
-    expect(options).toEqual(['English (EN)', 'Português (PT-BR)', '简体中文 (ZH-Hans)']);
+    expect(options).toEqual(['English', 'العربية', 'हिन्दी']);
     expect(selector.textContent).not.toContain('Language');
-    expect(trigger.getAttribute('aria-label')).toBe('Language');
     expect(selector.querySelector('.auth-language__chevron')).not.toBeNull();
+    (selector.querySelectorAll('[role="option"]')[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(language.selectPublic).toHaveBeenCalledWith('ar');
+    expect(trigger.textContent?.trim()).toBe('ع');
+    expect(trigger.getAttribute('aria-label')).toBe('Select language: العربية');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('moves focus through language options and restores it on Escape', () => {
+    const selector = (fixture.nativeElement as HTMLElement).querySelector('.auth-language')!;
+    const trigger = selector.querySelector<HTMLButtonElement>('.auth-language__trigger')!;
+    const press = (element: Element, key: string) =>
+      element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    trigger.focus();
+    press(trigger, 'ArrowDown');
+    fixture.detectChanges();
+    const options = selector.querySelectorAll('[role="option"]');
+    expect(document.activeElement).toBe(options[0]);
+    press(options[0], 'ArrowDown');
+    expect(document.activeElement).toBe(options[1]);
+    press(options[1], 'End');
+    expect(document.activeElement).toBe(options[2]);
+    press(options[2], 'Escape');
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(trigger);
+    expect(selector.querySelector('[role="listbox"]')).toBeNull();
+    language.current.set('hi');
+    fixture.detectChanges();
+    expect(trigger.textContent?.trim()).toBe('ह');
   });
 
   it('validates and submits valid credentials once', async () => {
@@ -125,6 +164,6 @@ describe('LoginPage', () => {
     });
     await fixture.componentInstance.submit();
     expect(auth.login).toHaveBeenCalledTimes(1);
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/dashboard');
+    expect(navigateByUrl).toHaveBeenCalledWith('/dashboard');
   });
 });

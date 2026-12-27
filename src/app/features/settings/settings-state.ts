@@ -94,7 +94,7 @@ export class SettingsState implements OnDestroy {
   readonly catalogOptions = computed<MultiSelectOption[]>(() => {
     const configured = new Set(this.languages().map((item) => item.code.toLowerCase()));
     return this.catalog()
-      .filter((item) => !['en', 'hi', 'ml', 'ta'].includes(item.code.toLowerCase()))
+      .filter((item) => !['en', 'ml', 'ta'].includes(item.code.toLowerCase()))
       .map((item) => ({
         value: item.code,
         label: item.name,

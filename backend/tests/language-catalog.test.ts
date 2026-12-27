@@ -10,6 +10,7 @@ describe('standards-based language catalog', () => {
 
   it.each([
     ['en', 'English'],
+    ['hi', 'Hindi'],
     ['fr', 'French'],
     ['zh-Hans', 'Chinese (Simplified)'],
   ])('resolves %s as %s', (code, name) => {
@@ -19,7 +20,7 @@ describe('standards-based language catalog', () => {
     expect(language?.nativeName).toBeTruthy();
   });
 
-  it.each(['hi', 'ml', 'ta'])('excludes retired language %s', (code) => {
+  it.each(['ml', 'ta'])('excludes retired language %s', (code) => {
     expect(findCatalogLanguage(code)).toBeUndefined();
   });
 

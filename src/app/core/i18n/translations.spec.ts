@@ -1,10 +1,11 @@
 import { TRANSLATIONS } from './translations';
 describe('translation resources', () => {
-  it('ships English as the only built-in fallback pack', () => {
+  it('ships an English fallback and Arabic and Hindi authentication strings', () => {
     const keys = Object.keys(TRANSLATIONS['en'] ?? {}).sort();
     expect(keys.length).toBeGreaterThan(1000);
-    expect(Object.keys(TRANSLATIONS)).toEqual(['en']);
-    for (const code of ['hi', 'ml', 'ta']) expect(TRANSLATIONS[code]).toBeUndefined();
+    const welcome = 'ui.1c9089485a36';
+    expect(TRANSLATIONS['ar'][welcome]).toBe('مرحبًا بعودتك');
+    expect(TRANSLATIONS['hi'][welcome]).toBe('वापसी पर स्वागत है');
   });
   it('contains no blank translations or raw-key values', () => {
     for (const pack of Object.values(TRANSLATIONS))

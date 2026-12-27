@@ -144,10 +144,17 @@
 .login-mobile-brand {
   display: none;
 }
+.login-card__title-row {
+  display: flex;
+  // align-items: center;
+  gap: 10px;
+}
 .login-card__header h2 {
+  flex: 1;
+  min-width: 0;
   margin: 0;
   color: var(--mc-primary);
-  font-size: clamp(27px, 2.5vw, 34px);
+  font-size: clamp(22px, 2.5vw, 34px);
   letter-spacing: -0.025em;
 }
 .login-card__header p {

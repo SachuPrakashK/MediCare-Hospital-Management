@@ -56,8 +56,8 @@ describe('security and validation', () => {
   it('excludes retired language codes from the managed language catalog', async () => {
     const { findCatalogLanguage, LANGUAGE_CATALOG } =
       await import('../src/data/language-catalog.js');
-    expect(LANGUAGE_CATALOG.some((item) => ['hi', 'ml', 'ta'].includes(item.code))).toBe(false);
-    expect(findCatalogLanguage('hi')).toBeUndefined();
+    expect(LANGUAGE_CATALOG.some((item) => ['ml', 'ta'].includes(item.code))).toBe(false);
+    expect(findCatalogLanguage('hi')?.code).toBe('hi');
     expect(findCatalogLanguage('ml')).toBeUndefined();
     expect(findCatalogLanguage('ta')).toBeUndefined();
     expect(findCatalogLanguage('en')?.code).toBe('en');

@@ -1,18 +1,22 @@
-<div class="auth-language" (click)="$event.stopPropagation()">
+<div class="auth-language" (click)="$event.stopPropagation()" (focusout)="onFocusOut($event)">
   <button
+    #trigger
     type="button"
     class="auth-language__trigger"
-    aria-label="Language"
+    [attr.aria-label]="accessibleName()"
     aria-haspopup="listbox"
     [attr.aria-expanded]="open()"
+    [attr.aria-controls]="open() ? 'auth-language-options' : null"
     [disabled]="language.loading() || language.enabled().length < 2"
-    (click)="toggle($event)"
+    (click)="toggle()"
+    (keydown)="onTriggerKeydown($event)"
   >
-    <app-icon name="globe" [size]="18" />
     @if (selected(); as item) {
-      <span class="auth-language__value">{{ item.nativeName }} ({{ displayCode(item.code) }})</span>
+      <span class="auth-language__value" aria-hidden="true" [attr.lang]="item.code">{{
+        abbreviation(item)
+      }}</span>
     } @else {
-      <span class="auth-language__value">English (EN)</span>
+      <span class="auth-language__value" aria-hidden="true">—</span>
     }
     <app-icon
       class="auth-language__chevron"
@@ -22,16 +26,24 @@
     />
   </button>
   @if (open()) {
-    <div class="auth-language__menu" role="listbox" aria-label="Available languages">
-      @for (item of language.enabled(); track item.code) {
+    <div
+      #menu
+      id="auth-language-options"
+      class="auth-language__menu"
+      role="listbox"
+      aria-label="Available languages"
+      (keydown)="onMenuKeydown($event)"
+    >
+      @for (item of options(); track item.code) {
         <button
           type="button"
           role="option"
+          tabindex="-1"
           [attr.aria-selected]="language.current() === item.code"
           [class.active]="language.current() === item.code"
           (click)="select(item.code)"
         >
-          <span>{{ item.nativeName }} ({{ displayCode(item.code) }})</span>
+          <bdi [attr.lang]="item.code" data-no-translate>{{ item.nativeName }}</bdi>
           @if (language.current() === item.code) {
             <app-icon name="check-circle" [size]="16" />
           }
