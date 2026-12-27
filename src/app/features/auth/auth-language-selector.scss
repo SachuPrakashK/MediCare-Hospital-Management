@@ -6,15 +6,20 @@
 }
 .auth-language {
   position: relative;
-  width: clamp(190px, 18vw, 220px);
+}
+:host(.auth-language--inline) {
+  position: relative;
+  inset: auto;
+  flex: 0 0 auto;
 }
 .auth-language__trigger {
   display: flex;
-  width: 100%;
+  min-width: 56px;
   height: 42px;
   align-items: center;
-  gap: 8px;
-  padding: 0 11px;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 9px;
   border: 1px solid var(--mc-border);
   border-radius: 9px;
   background: rgb(255 255 255 / 94%);
@@ -40,15 +45,9 @@
   opacity: 0.7;
 }
 .auth-language__value {
-  min-width: 0;
-  flex: 1 1 auto;
-  overflow: hidden;
   color: var(--mc-text-primary);
-  font-size: 13px;
-  font-weight: 600;
-  text-align: start;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 700;
 }
 .auth-language__chevron {
   display: inline-flex;
@@ -64,7 +63,7 @@
   top: calc(100% + 7px);
   inset-inline-end: 0;
   z-index: 30;
-  width: max(100%, 210px);
+  width: min(230px, calc(100vw - 36px));
   max-height: min(300px, calc(100dvh - 90px));
   padding: 6px;
   overflow-y: auto;
@@ -73,6 +72,9 @@
   background: var(--mc-surface);
   box-shadow: var(--shadow-dialog);
   scrollbar-width: thin;
+}
+:host(.auth-language--inline) .auth-language__menu {
+  width: min(230px, calc(100vw - 80px));
 }
 .auth-language__menu button {
   display: flex;
@@ -92,21 +94,17 @@
   cursor: pointer;
 }
 .auth-language__menu button:hover,
-.auth-language__menu button:focus-visible,
 .auth-language__menu button.active {
-  outline: 0;
   background: var(--color-light-blue);
   color: var(--mc-primary);
+}
+.auth-language__menu button:focus-visible {
+  outline: 2px solid var(--mc-primary);
+  outline-offset: -2px;
 }
 @media (max-width: 720px) {
   :host {
     top: 14px;
     inset-inline-end: 14px;
-  }
-  .auth-language {
-    width: min(200px, calc(100vw - 28px));
-  }
-  .auth-language__menu {
-    width: 100%;
   }
 }

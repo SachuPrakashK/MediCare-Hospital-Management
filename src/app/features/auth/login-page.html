@@ -1,5 +1,4 @@
 <main class="login-shell">
-  <app-auth-language-selector />
   <section class="login-brand" aria-labelledby="login-brand-title">
     <img
       class="login-brand__logo"
@@ -25,7 +24,10 @@
         <img src="logo-full-dark.svg" alt="MediCare+ Hospital Management System" />
       </div>
       <header class="login-card__header">
-        <h2>{{ guestOnly ? 'Guest Sign In' : 'Welcome Back' }}</h2>
+        <div class="login-card__title-row">
+          <h2>{{ guestOnly ? 'Guest Sign In' : 'Welcome Back' }}</h2>
+          <app-auth-language-selector class="auth-language--inline" />
+        </div>
         <p>
           {{
             guestOnly

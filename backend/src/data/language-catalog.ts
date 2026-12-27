@@ -11,7 +11,7 @@ const ISO_639_1_CODES =
     ' ',
   );
 
-export const EXCLUDED_LANGUAGE_CODES = new Set(['hi', 'ml', 'ta']);
+export const EXCLUDED_LANGUAGE_CODES = new Set(['ml', 'ta']);
 
 const VARIANTS = [
   'ar-EG',

@@ -1,5 +1,4 @@
 <main class="login-shell">
-  <app-auth-language-selector />
   <section class="login-brand" aria-labelledby="guest-register-brand-title">
     <img
       class="login-brand__logo"
@@ -23,7 +22,10 @@
         <img src="logo-full-dark.svg" alt="MediCare+ Hospital Management System" />
       </div>
       <header class="login-card__header">
-        <h2>Create Guest Account</h2>
+        <div class="login-card__title-row">
+          <h2>Create Guest Account</h2>
+          <app-auth-language-selector class="auth-language--inline" />
+        </div>
         <p>Your account will have read-only access to approved demo modules.</p>
       </header>
 
